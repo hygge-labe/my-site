@@ -1,0 +1,89 @@
+---
+import { ViewTransitions } from "astro:transitions";
+import SmoothScroll from "../components/SmoothScroll.jsx";
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "我的网站", description = "个人主页" } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <ViewTransitions />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles/global.css" />
+    <script is:inline>
+      // 在页面渲染前恢复滚动位置，避免闪屏
+      (function() {
+        var key = 'scroll-' + location.pathname;
+        var raw = sessionStorage.getItem(key);
+        if (raw) {
+          var pos = parseFloat(raw);
+          if (pos > 0) {
+            var s = document.documentElement.style;
+            s.opacity = '0';
+            s.transition = 'opacity 0.2s ease';
+            window.__restoreScroll = pos;
+            sessionStorage.removeItem(key);
+          }
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <header class="site-header">
+      <nav class="nav">
+        <a href="/" class="logo"><img src="/logo.png" alt="Hygge" style="height:2rem;display:block;" /></a>
+        <div class="nav-links">
+          <a href="/" class={currentPath === '/' ? 'active' : ''}>首页</a>
+          <a href="/blog" class={currentPath.startsWith('/blog') ? 'active' : ''}>博客</a>
+          <a href="/about" class={currentPath === '/about' ? 'active' : ''}>关于</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 Hygge</p>
+      <p style="font-size:0.75rem;opacity:0.5;margin-top:0.5rem;">Built with Astro</p>
+    </footer>
+
+    <SmoothScroll client:load />
+
+    <script is:inline>
+      // 全局返回按钮处理：优先使用 history.back() 以利用 bfcache 保留滚动位置
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('a[data-back]');
+        if (!btn) return;
+        e.preventDefault();
+        try {
+          const ref = document.referrer;
+          if (ref && new URL(ref).host === location.host && window.history.length > 1) {
+            history.back();
+          } else {
+            location.href = btn.getAttribute('href') || '/';
+          }
+        } catch {
+          location.href = btn.getAttribute('href') || '/';
+        }
+      });
+    </script>
+
+  </body>
+</html>

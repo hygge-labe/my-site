@@ -1,0 +1,18 @@
+.curved-loop-jacket {
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.curved-loop-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.curved-loop-svg text {
+  fill: currentColor;
+  font-size: 100px;
+  letter-spacing: 0.06em;
+}

@@ -1,0 +1,65 @@
+.border-glow-card {
+  position: relative;
+  border-radius: var(--border-radius);
+  background: var(--card-bg);
+  padding: var(--glow-padding);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.border-glow-card .border-glow-inner {
+  position: relative;
+  border-radius: calc(var(--border-radius) - 2px);
+  background: var(--card-bg);
+  z-index: 2;
+  height: 100%;
+}
+
+/* 边缘光晕层 */
+.border-glow-card .edge-light {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius);
+  z-index: 1;
+  pointer-events: none;
+
+  background:
+    conic-gradient(
+      from calc(var(--cursor-angle) - var(--cone-spread) * 0.5deg),
+      transparent 0deg,
+      var(--glow-color) calc(var(--cone-spread) * 0.3deg),
+      var(--glow-color-60) calc(var(--cone-spread) * 0.5deg),
+      var(--glow-color-50) calc(var(--cone-spread) * 0.7deg),
+      var(--glow-color-40) calc(var(--cone-spread) * 0.85deg),
+      var(--glow-color-30) var(--cone-spread),
+      transparent var(--cone-spread)
+    );
+
+  opacity: calc(var(--edge-proximity) / 100 * var(--fill-opacity));
+  transition: opacity 0.1s ease;
+}
+
+/* 背景渐变光晕 */
+.border-glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius);
+  z-index: 0;
+  pointer-events: none;
+  background:
+    var(--gradient-one),
+    var(--gradient-two),
+    var(--gradient-three),
+    var(--gradient-four),
+    var(--gradient-five),
+    var(--gradient-six),
+    var(--gradient-seven),
+    var(--gradient-base);
+  opacity: var(--fill-opacity);
+}
+
+/* 入场动画：扫光效果 */
+.border-glow-card.sweep-active .edge-light {
+  transition: opacity 0.05s linear;
+}

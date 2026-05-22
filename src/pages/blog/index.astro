@@ -1,0 +1,33 @@
+---
+import Layout from "../../layouts/Layout.astro";
+
+const posts = Object.values(import.meta.glob("./*.md", { eager: true }));
+const sortedPosts = posts.sort(
+  (a, b) => new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime()
+);
+---
+
+<Layout title="博客 | Hygge" description="文章列表">
+  <a href="/" data-back class="back-link"><span class="back-arrow">&larr;</span> 返回</a>
+  <div style="margin-bottom: 2.5rem;">
+    <div class="section-label">Writing</div>
+    <h2 class="section-heading">博客</h2>
+    <p style="color: var(--text-muted);">零散笔记和想法，不定期更新</p>
+  </div>
+
+  {sortedPosts.length > 0 ? (
+    <ul class="post-list">
+      {sortedPosts.map((post) => (
+        <li class="post-item">
+          <div class="date">{post.frontmatter.date}</div>
+          <h2><a href={post.url}>{post.frontmatter.title}</a></h2>
+          <p>{post.frontmatter.description}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p style="color: var(--text-muted); text-align: center; padding: 3rem 0;">
+      还没有文章，很快就会来。
+    </p>
+  )}
+</Layout>

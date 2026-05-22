@@ -1,0 +1,357 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SplashCursor from "../components/SplashCursor.jsx";
+import LandingScreen from "../components/LandingScreen.jsx";
+import ScrollFloat from "../components/ScrollFloat.jsx";
+import EmailReveal from "../components/EmailReveal.jsx";
+import RevealSection from "../components/RevealSection.jsx";
+import AnimatedContent from "../components/AnimatedContent.jsx";
+
+const posts = Object.values(import.meta.glob("./blog/*.md", { eager: true }))
+  .sort((a, b) => new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime())
+  .slice(0, 3);
+---
+
+<Layout title="Hygge" description="个人主页">
+  <style is:global>
+    .hero-wrapper {
+      position: relative;
+    }
+    .hero-inner {
+      position: relative;
+      text-align: center;
+      z-index: 2;
+    }
+    .hero-inner .scroll-float {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-text,
+    .hero-text .scroll-float-text {
+      font-size: clamp(5rem, 15vw, 11rem);
+      font-weight: 400;
+      color: #e8ece0;
+      line-height: 1;
+      white-space: nowrap;
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 40px rgba(184, 151, 60, 0.2);
+    }
+
+    @media (max-width: 640px) {
+      .hero-text, .hero-text .scroll-float-text { font-size: clamp(2.5rem, 12vw, 5rem); }
+    }
+
+    /* Section heading shared styles */
+    .section-heading,
+    .section-heading .scroll-float-text {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7vw, 5rem);
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.15;
+      letter-spacing: 0.05em;
+    }
+
+    /* About summary */
+    .about-summary {
+      max-width: 600px;
+      margin: 0 auto;
+      color: #b8bdb0;
+      font-size: 1.2rem;
+      line-height: 2;
+    }
+    .about-summary .more {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border-bottom: 1px solid rgba(184, 151, 60, 0.25);
+      padding-bottom: 0.2rem;
+      transition: border-color 0.3s, color 0.3s, text-shadow 0.3s;
+    }
+    .about-summary .more:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+      text-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* Blog cards */
+    .blog-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 768px) {
+      .blog-cards { grid-template-columns: 1fr; }
+    }
+    .blog-card {
+      background: rgba(15, 15, 24, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 3px;
+      padding: 1.5rem;
+      transition: background 0.35s, border-color 0.35s, box-shadow 0.35s;
+    }
+    .blog-card:hover {
+      background: rgba(15, 15, 24, 0.85);
+      border-color: var(--border-hover);
+      box-shadow: 0 0 20px rgba(184, 151, 60, 0.08), inset 0 0 20px rgba(184, 151, 60, 0.02);
+    }
+    .blog-card time {
+      font-family: -apple-system, "Microsoft YaHei", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+    }
+    .blog-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 400;
+      margin: 0.35rem 0 0.35rem;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+    }
+    .blog-card h3 a {
+      color: var(--text);
+    }
+    .blog-card h3 a:hover {
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+    .blog-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .view-all {
+      display: inline-block;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border-bottom: 1px solid rgba(184, 151, 60, 0.25);
+      padding-bottom: 0.2rem;
+      transition: border-color 0.3s, color 0.3s, text-shadow 0.3s;
+    }
+    .view-all:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+      text-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* Contact */
+    .contact-list {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .contact-list a {
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s, text-shadow 0.3s;
+      font-family: var(--font-display);
+    }
+    .contact-list a:hover {
+      border-bottom-color: var(--accent);
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+  </style>
+
+  <LandingScreen client:load />
+
+  <!-- Hero -->
+  <section class="home-section" style="min-height: 130vh; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4rem;">
+    <div class="hero-wrapper" id="hero-wrapper">
+      <div class="hero-inner">
+        <ScrollFloat client:load text="你好" containerClassName="hero-text" animationDuration={1} ease="back.inOut(2)" scrollStart="top bottom+=10%" scrollEnd="center center+=30%" stagger={0.04} />
+        <ScrollFloat client:load text="我是 Hygge" containerClassName="hero-text" animationDuration={1} ease="back.inOut(2)" scrollStart="top bottom+=10%" scrollEnd="center center+=30%" stagger={0.04} />
+      </div>
+      <SplashCursor
+        client:load
+        SIM_RESOLUTION={64}
+        DYE_RESOLUTION={512}
+        PRESSURE_ITERATIONS={8}
+        DENSITY_DISSIPATION={2.5}
+        VELOCITY_DISSIPATION={1.5}
+        SPLAT_RADIUS={0.15}
+        SPLAT_FORCE={4000}
+        CURL={2}
+        COLOR_UPDATE_SPEED={8}
+        RAINBOW_MODE={true}
+        BACK_COLOR={{ r: 0.02, g: 0.03, b: 0.02 }}
+      />
+    </div>
+  </section>
+
+  <!-- Blog -->
+  <RevealSection client:load>
+  <section class="home-section" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: center;">
+    <div class="section-label">Writing</div>
+    <ScrollFloat client:load text="最近的文章" containerClassName="section-heading" animationDuration={1} ease="power2.out" scrollStart="top bottom+=30%" scrollEnd="center center-=10%" stagger={0.04} />
+    {posts.length > 0 ? (
+      <div style="margin-top: 1.5rem;">
+        <div class="blog-cards">
+          {posts.map((p, i) => (
+            <AnimatedContent client:load distance={30} delay={i * 0.12}>
+              <article class="blog-card">
+                <time>{new Date(p.frontmatter.date).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+                <h3><a href={p.url}>{p.frontmatter.title}</a></h3>
+                <p>{p.frontmatter.description}</p>
+              </article>
+            </AnimatedContent>
+          ))}
+        </div>
+        <a href="/blog" class="view-all">查看全部文章 &rarr;</a>
+      </div>
+    ) : (
+      <p style="color: var(--text-muted);">文章还在编写中。</p>
+    )}
+  </section>
+  </RevealSection>
+
+  <!-- Projects -->
+  <RevealSection client:load>
+  <section class="home-section" id="projects" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: center;">
+    <div class="section-label">Work</div>
+    <ScrollFloat client:load text="项目" containerClassName="section-heading" animationDuration={1} ease="power2.out" scrollStart="top bottom+=30%" scrollEnd="center center-=10%" stagger={0.04} />
+    <div class="project-grid" style="margin-top: 1.5rem;">
+      <AnimatedContent client:load distance={30} delay={0}>
+        <div class="project-card">
+          <div class="project-tag">Web App</div>
+          <h3>示例项目一</h3>
+          <p>一个用 Astro + React 搭建的个人网站，支持 Markdown 博客和动画交互效果。</p>
+          <a href="#" style="font-size:0.8rem;margin-top:0.5rem;display:inline-block;letter-spacing:0.08em;">查看项目 &rarr;</a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={30} delay={0.12}>
+        <div class="project-card">
+          <div class="project-tag">Tool</div>
+          <h3>示例项目二</h3>
+          <p>命令行工具，自动化日常工作流程。使用 Node.js 编写。</p>
+          <a href="#" style="font-size:0.8rem;margin-top:0.5rem;display:inline-block;letter-spacing:0.08em;">查看项目 &rarr;</a>
+        </div>
+      </AnimatedContent>
+    </div>
+  </section>
+  </RevealSection>
+
+  <!-- Links -->
+  <RevealSection client:load>
+  <section class="home-section" id="links" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: center;">
+    <div class="section-label">Discover</div>
+    <ScrollFloat client:load text="推荐链接" containerClassName="section-heading" animationDuration={1} ease="power2.out" scrollStart="top bottom+=30%" scrollEnd="center center-=10%" stagger={0.04} />
+    <div class="link-grid" style="margin-top: 1.5rem;">
+      <AnimatedContent client:load distance={25} delay={0}>
+        <div class="link-block">
+          <div class="link-label">前端</div>
+          <a href="https://www.reactbits.dev/" target="_blank">
+            <img src="https://www.reactbits.dev/favicon.ico" alt="" class="link-icon" onerror="this.style.display='none'" />React Bits
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.06}>
+        <div class="link-block">
+          <div class="link-label">前端</div>
+          <a href="https://skills.sh/" target="_blank">
+            <img src="https://skills.sh/favicon.ico" alt="" class="link-icon" onerror="this.style.display='none'" />Skills.sh
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.12}>
+        <div class="link-block">
+          <div class="link-label">工具</div>
+          <a href="https://github.com/dashboard" target="_blank">
+            <img src="https://github.githubassets.com/favicons/favicon-dark.png" alt="" class="link-icon" onerror="this.style.display='none'" />GitHub Dashboard
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.18}>
+        <div class="link-block">
+          <div class="link-label">AI</div>
+          <a href="https://app.tavily.com/home" target="_blank">
+            <img src="https://tavily.com/favicon.ico" alt="" class="link-icon" onerror="this.style.display='none'" />Tavily
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.24}>
+        <div class="link-block">
+          <div class="link-label">AI</div>
+          <a href="https://deepseek.com" target="_blank">
+            <img src="https://deepseek.com/favicon.ico" alt="" class="link-icon" onerror="this.style.display='none'" />DeepSeek
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.30}>
+        <div class="link-block">
+          <div class="link-label">AI</div>
+          <a href="https://kimi.moonshot.cn" target="_blank">
+            <img src="https://kimi.moonshot.cn/favicon.ico" alt="" class="link-icon" onerror="this.style.display='none'" />Kimi
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.36}>
+        <div class="link-block">
+          <div class="link-label">AI</div>
+          <a href="https://tongyi.aliyun.com" target="_blank">
+            <img src="/qwen-icon.svg" alt="" class="link-icon" />通义千问
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.42}>
+        <div class="link-block">
+          <div class="link-label">AI</div>
+          <a href="https://www.doubao.com" target="_blank">
+            <img src="/doubao-icon.png" alt="" class="link-icon" />豆包
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.48}>
+        <div class="link-block">
+          <div class="link-label">AI</div>
+          <a href="https://aistudio.xiaomimimo.com" target="_blank">
+            <img src="/mimo-logo.png" alt="" class="link-icon" />小米 MiMo
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.54}>
+        <div class="link-block">
+          <div class="link-label">AI</div>
+          <a href="https://hailuoai.com" target="_blank">
+            <img src="https://hailuoai.com/favicon.ico" alt="" class="link-icon" onerror="this.style.display='none'" />海螺 AI
+          </a>
+        </div>
+      </AnimatedContent>
+      <AnimatedContent client:load distance={25} delay={0.60}>
+        <div class="link-block">
+          <div class="link-label">AI</div>
+          <a href="https://chatglm.cn" target="_blank">
+            <img src="https://chatglm.cn/favicon.ico" alt="" class="link-icon" onerror="this.style.display='none'" />智谱
+          </a>
+        </div>
+      </AnimatedContent>
+    </div>
+  </section>
+  </RevealSection>
+
+  <!-- Contact -->
+  <RevealSection client:load>
+  <section class="home-section" style="min-height: 50vh; display: flex; flex-direction: column; justify-content: center;">
+    <div class="section-label">Get in Touch</div>
+    <ScrollFloat client:load text="联系方式" containerClassName="section-heading" animationDuration={1} ease="power2.out" scrollStart="top bottom+=30%" scrollEnd="center center-=10%" stagger={0.04} />
+    <div class="contact-list" style="margin-top: 1.5rem;">
+      <a href="https://github.com/hygge-labe">GitHub</a>
+      <EmailReveal client:load email="2472962725@qq.com" />
+    </div>
+  </section>
+  </RevealSection>
+</Layout>

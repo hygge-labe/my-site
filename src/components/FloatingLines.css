@@ -1,0 +1,9 @@
+.floating-lines-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.floating-lines-container canvas {
+  display: block;
+}
